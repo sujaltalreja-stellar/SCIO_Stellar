@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { useForm, ValidationError } from "@formspree/react";
 import { ArrowRight, CheckCircle2, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { getLenis } from "../../lib/smoothScroll";
 
 export const FORMSPREE_ID = "mnpdwgvw";
 
@@ -213,6 +214,19 @@ export function LeadModal({ variant, open, onClose }: { variant: Exclude<Variant
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+
+  // Lock the page behind the modal: pause Lenis smooth scroll (which otherwise
+  // captures wheel events and scrolls the page) and hide body overflow.
+  useEffect(() => {
+    if (!open) return;
+    const prevBody = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    getLenis()?.stop();
+    return () => {
+      document.body.style.overflow = prevBody;
+      getLenis()?.start();
+    };
+  }, [open]);
   const copy = COPY[variant];
   return (
     <AnimatePresence>
@@ -233,22 +247,25 @@ export function LeadModal({ variant, open, onClose }: { variant: Exclude<Variant
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-6 sm:p-10 shadow-2xl"
+            className="relative flex w-full max-w-2xl max-h-[92vh] flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl"
           >
             <button
               ref={closeRef}
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="absolute right-4 top-4 h-10 w-10 rounded-full flex items-center justify-center text-[#5d5a54] hover:bg-[#F3F2EF] cursor-pointer"
+              className="absolute right-4 top-4 z-10 h-10 w-10 rounded-full flex items-center justify-center bg-white/90 text-[#5d5a54] hover:bg-[#F3F2EF] cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
-            <h2 id={`${variant}-modal-title`} className="font-display text-[30px] font-bold tracking-tight text-[#111113]">
-              {copy.title}
-            </h2>
-            <p className="mt-2 mb-7 text-[15px] text-[#5d5a54]">{copy.subtitle}</p>
-            <LeadForm variant={variant} />
+            {/* Scrolling happens here, inside the rounded card, so the scrollbar stays within it. */}
+            <div data-lenis-prevent className="lead-modal-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-10">
+              <h2 id={`${variant}-modal-title`} className="font-display text-[30px] font-bold tracking-tight text-[#111113]">
+                {copy.title}
+              </h2>
+              <p className="mt-2 mb-7 text-[15px] text-[#5d5a54]">{copy.subtitle}</p>
+              <LeadForm variant={variant} />
+            </div>
           </motion.div>
         </motion.div>
       )}

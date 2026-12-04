@@ -321,6 +321,29 @@ html.light ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
 
+/* Lead (Book a demo / beta) modal: a slim, light scrollbar inset from the
+   card's rounded corners so it never pokes out at the top or bottom. */
+.lead-modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.lead-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 28px;
+}
+.lead-modal-scroll::-webkit-scrollbar-thumb {
+  background: #d6d3ce;
+  border-radius: 999px;
+}
+.lead-modal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #a19d96;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .lead-modal-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #d6d3ce transparent;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    SCIO brand on the public site: black + gold + warm white (matches the app,
    sign-in page and share thumbnail). Cool accent ramps become SCIO gold and
